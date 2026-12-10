@@ -63,3 +63,16 @@
  .auth-bottom{align-items:flex-start;flex-direction:column}
  .auth-bottom span{text-align:left}
 }
+
+
+/* Registration and OTP verification */
+.phone-field{display:flex;align-items:center;gap:10px}
+.phone-field>span{display:flex;align-items:center;justify-content:center;min-width:58px;min-height:46px;padding:0 12px;border:1px solid var(--line,#dce3e8);border-radius:12px;background:#f5f7f8;font-weight:700;color:#284653}
+.phone-field .input{flex:1;min-width:0}
+.field-hint{display:block;margin-top:6px;font-size:.78rem;line-height:1.4;color:var(--muted,#71808a)}
+.otp-input{text-align:center;font-size:1.55rem;font-weight:750;letter-spacing:.4em;padding-left:.8em}
+.otp-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+.otp-actions .text-button{padding-left:0}
+#signupFields{display:grid;gap:12px}
+#signupFields .form-label{margin:0}
+@media(max-width:700px){.otp-actions{align-items:flex-start;flex-direction:column;gap:4px}.otp-input{font-size:1.35rem}}
