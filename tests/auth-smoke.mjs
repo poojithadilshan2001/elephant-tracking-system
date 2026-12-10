@@ -276,6 +276,13 @@ try {
   assert.equal(await page.locator('#trackRange').inputValue(), '720', 'Community tracking defaults to 30 days');
   await page.locator('#trackAnimal').selectOption('qa-elephant-001');
   await page.locator('[data-action="loadTrack"]').click();
+  await page.waitForTimeout(150);
+  console.log('[tracking diagnostic]', JSON.stringify({
+    summary: await page.locator('#trackSummary').innerText(),
+    selected: await page.locator('#trackAnimal').inputValue(),
+    range: await page.locator('#trackRange').inputValue(),
+    pageErrors: desktop.pageErrors
+  }));
   await page.waitForFunction(()=>document.querySelector('#trackSummary')?.textContent.includes('181'),null,{timeout:5000});
   assert.match(await page.locator('#trackSummary').innerText(),/181/, 'Thirty-day history contains 181 GPS fixes');
   assert.match(await page.locator('#trackSummary').innerText(),/km/, 'Thirty-day history calculates a distance estimate');
