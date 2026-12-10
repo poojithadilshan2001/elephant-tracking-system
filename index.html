@@ -19,8 +19,8 @@
     </div>
     <div class="auth-main"><div class="auth-card-wrap">
       <div id="portalPicker" class="auth-card"><div class="auth-kicker">WELCOME</div><h2>Choose your access</h2><p class="muted">Select the option that applies to you.</p>
-        <button class="portal-choice" data-portal="officer" type="button"><span class="portal-icon officer-icon">✦</span><span><b>Wildlife Department</b><small>Department portal · read-only testing access</small></span><span class="choice-arrow">→</span></button>
-        <button class="portal-choice" data-portal="villager" type="button"><span class="portal-icon resident-icon">⌂</span><span><b>Village Community</b><small>For residents receiving local safety alerts</small></span><span class="choice-arrow">→</span></button>
+        <button class="portal-choice" data-portal="officer" type="button"><span class="portal-icon officer-icon">✦</span><span><b>Wildlife Department</b><small>Monitoring, mapping, animal records and response</small></span><span class="choice-arrow">→</span></button>
+        <button class="portal-choice" data-portal="villager" type="button"><span class="portal-icon resident-icon">⌂</span><span><b>Village Community</b><small>Community map, movement history and safety reports</small></span><span class="choice-arrow">→</span></button>
         <div class="auth-note"><b>Your safety matters.</b> Exact elephant locations are restricted to authorised staff to protect wildlife.</div>
       </div>
       <div id="authFormCard" class="auth-card hidden"><button id="backToPortals" class="text-button" type="button">← Change access type</button><div id="portalLabel" class="auth-kicker">VILLAGE COMMUNITY</div><h2 id="authHeading">Sign in</h2><p id="authDescription" class="muted">Sign in with your registered email address and password.</p>
@@ -36,8 +36,8 @@
             <small class="field-hint">NIC formats: 12 digits, or 9 digits followed by V or X.</small>
           </div>
           <div id="villageFields" class="form-grid two hidden">
-            <label class="form-label">Village<input id="authVillage" class="input" maxlength="100" required placeholder="Your village"></label>
-            <label class="form-label">District<input id="authDistrict" class="input" maxlength="80" required placeholder="Your district"></label>
+            <label class="form-label">Village<select id="authVillage" class="input" required><option value="">Loading villages…</option></select></label>
+            <label class="form-label">District<input id="authDistrict" class="input" maxlength="80" required placeholder="Selected from village" readonly></label>
           </div>
         </div>
           <label class="form-label"><span id="authIdentifierLabel">Email address</span><input id="authEmail" class="input" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" required placeholder="name@example.com"></label>
