@@ -16,18 +16,13 @@ URL: https://jnslgsdgtditjpjqbnui.supabase.co
 
 The frontend uses the public publishable key in `app-config.js`. This key is intended for browser use. Never place a Supabase service-role or secret key in GitHub or browser code. Private data must remain protected by RLS.
 
-### Authentication setup
+### Temporary prototype authentication
 
-In Supabase Dashboard → Authentication → URL Configuration, set:
+For the current prototype, use Supabase email + password only. In Authentication → Sign In / Providers, keep Email enabled and turn **Confirm email OFF**. Leave Phone provider disabled. The app creates an active, least-privileged villager account immediately after signup; no SMTP, Resend domain, SMS provider, or OTP template is required for this temporary mode.
 
-- Site URL: `https://poojithadilshan2001.github.io/elephant-tracking-system/`
-- Additional Redirect URL: `https://poojithadilshan2001.github.io/elephant-tracking-system/**`
+The registration form still collects a mobile number and optional NIC as contact/profile information. Those details are not verified in this prototype. Sign-in uses email + password only. Password reset email delivery still depends on Supabase's default email service and may be limited to project team addresses.
 
-For email OTP registration, keep Confirm email enabled and set the Confirm signup email template to include `{{ .Token }}` (not only a confirmation link). Configure custom SMTP before public use; Supabase's default email sender is rate-limited and best-effort.
-
-For SMS registration, enable Confirm phone and configure a supported SMS provider (for example Twilio or Vonage) in Authentication → Sign In / Providers. Test delivery to Sri Lankan +94 numbers and configure rate limits/CAPTCHA before public launch. The user chooses exactly one OTP channel at signup. The other contact method is stored as unverified contact information for possible later verification.
-
-The app's resend control has a 60-second cooldown. The actual OTP expiry is controlled by Supabase Auth provider settings and must also be configured there; the browser timer cannot enforce server-side OTP expiry.
+This no-confirmation configuration is for internal demonstration/testing only. Anyone can register using an email address they do not control, so do not use this setting for a public production launch. Before public launch, re-enable Confirm email and configure custom SMTP, email verification, rate limits/CAPTCHA, and an SMS provider if phone verification is offered.
 
 ### Public registration and staff access
 
