@@ -88,7 +88,7 @@ export function createClient() {
       const reports = [{id:'qa-report-001',user_id:null,village_id:villages[0].id,report_type:'elephant_sighting',description:'[SIMULATION] QA sample report.',status:'new',is_simulated:true,created_at:new Date().toISOString()}];
       const telemetry = elephants.flatMap((e,animalIndex)=>Array.from({length:181},(_,i)=>({
         id:'qa-fix-'+animalIndex+'-'+i,elephant_id:e.id,device_id:devices[animalIndex].id,
-        recorded_at:new Date(Date.now()-(180-i)*4*60*60*1000).toISOString(),
+        recorded_at:new Date(Date.now()-(180-i)*239*60*1000).toISOString(),
         latitude:8.039+animalIndex*0.018+0.002*Math.sin(i*0.12+animalIndex),
         longitude:80.900+animalIndex*0.014+0.003*Math.cos(i*0.12+animalIndex),
         speed_kmh:0.7+(i%7)*0.15,battery_pct:90-animalIndex*8-(i%50)/10,is_simulated:true
