@@ -243,7 +243,7 @@ try {
     status:200,contentType:'application/json',
     body:JSON.stringify({code:'Ok',routes:[{distance:12840,duration:1740,geometry:{type:'LineString',coordinates:[[80.900,8.039],[80.907,8.044],[80.914,8.050]]}}]})
   }));
-  await page.locator('[data-page="map"]').click();
+  await page.locator('[data-page="map"]').first().click();
   assert.equal(await page.locator('#communityMap').isVisible(), true, 'Community map page renders');
   assert.equal(await page.locator('#routeElephant option').count(), 6, 'Animal route options come from Supabase records');
   assert.equal(await page.locator('#routeVillage option').count(), 6, 'Village route options come from Supabase records');
@@ -252,7 +252,7 @@ try {
   await page.locator('[data-action="roadRoute"]').click();
   await page.waitForFunction(()=>document.querySelector('#routeStatus')?.textContent.includes('Approximate road distance'),null,{timeout:5000});
   assert.match(await page.locator('#routeStatus').innerText(),/12\.84 km/, 'Road routing displays the returned road distance');
-  await page.locator('[data-page="tracking"]').click();
+  await page.locator('[data-page="tracking"]').first().click();
   assert.equal(await page.locator('#trackingMap').isVisible(), true, 'Community tracking page renders');
   assert.equal(await page.locator('#trackAnimal option').count(), 6, 'Tracking selector includes all sample elephants');
   assert.equal(await page.locator('#trackRange').inputValue(), '720', 'Community tracking defaults to 30 days');
