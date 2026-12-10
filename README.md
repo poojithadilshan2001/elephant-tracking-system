@@ -37,7 +37,7 @@ Wildlife Department accounts are not available for public self-registration. An 
 
 ### First administrator bootstrap
 
-Register a resident account through the Village Community portal, verify the selected OTP, and then run this query in Supabase SQL Editor with that exact verified contact email:
+Register a resident account through the Village Community portal using Email OTP, verify the email address, and then run this query in Supabase SQL Editor with that exact verified email:
 
 ```sql
 update public.profiles
