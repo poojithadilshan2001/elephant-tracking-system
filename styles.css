@@ -90,3 +90,68 @@
 .resident-signup-prompt .text-button{padding:0;text-align:left;font-weight:800;color:var(--green)}
 .resident-signup-prompt .text-button:hover{text-decoration:underline}
 @media(max-width:700px){.resident-signup-prompt{align-items:flex-start;flex-direction:column;gap:5px}}
+
+
+/* Responsive fit, safe-area handling and always-reachable primary actions */
+*{box-sizing:border-box}
+html,body{width:100%;min-width:320px;min-height:100%;margin:0}
+body{overflow-x:hidden}
+.auth-view{height:100dvh;min-height:0;overflow:hidden;grid-template-columns:minmax(280px,.85fr) minmax(400px,1.15fr)}
+.auth-aside{height:100%;min-height:0;display:flex;flex-direction:column;justify-content:space-between}
+.auth-main{height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;align-items:center;justify-content:center}
+.auth-card-wrap{width:min(100%,500px);max-height:100%;display:flex;flex-direction:column;justify-content:center}
+.auth-card{width:100%;max-height:calc(100dvh - 42px);overflow-y:auto;overscroll-behavior:contain}
+.auth-card #authSubmit{position:sticky;bottom:0;z-index:3;box-shadow:0 -8px 16px #ffffffd9}
+.auth-card .form-label{line-height:1.35}
+.auth-card .input{width:100%;min-width:0}
+.auth-card .phone-field{width:100%;min-width:0}
+.auth-card .phone-field .input{min-width:0}
+.auth-card button,.app-view button{touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8db9a0;outline-offset:2px}
+.app-view{min-height:100dvh;min-width:0}
+.main-column{min-width:0;min-height:100dvh}
+.page-root{width:100%;min-width:0;padding-bottom:max(30px,env(safe-area-inset-bottom))}
+.sidebar{height:100dvh}
+.topbar{padding-left:clamp(16px,2.5vw,30px);padding-right:clamp(16px,2.5vw,30px)}
+.mobile-nav{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+@media(min-width:761px) and (max-width:1100px){
+ .auth-view{grid-template-columns:minmax(250px,.72fr) minmax(390px,1.28fr)}
+ .auth-aside{padding:clamp(20px,3vw,32px)}
+ .auth-main{padding:16px}
+ .auth-card{padding:clamp(18px,2.2vw,26px)}
+ .app-view{grid-template-columns:205px minmax(0,1fr)}
+ .page-root{padding:20px 18px 36px}
+ .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid.two{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .auth-view{height:auto;min-height:100dvh;overflow:visible;display:flex;flex-direction:column}
+ .auth-aside{height:auto;min-height:0;padding:16px 18px 14px}
+ .auth-message{margin-top:14px}
+ .auth-message h1{font-size:clamp(27px,7vw,35px)}
+ .auth-main{height:auto;min-height:0;overflow:visible;padding:14px 12px 20px;display:block}
+ .auth-card-wrap{width:min(100%,540px);max-height:none;margin:0 auto}
+ .auth-card{max-height:none;overflow:visible;padding:19px 17px}
+ .auth-card #authSubmit{position:sticky;bottom:8px}
+ .auth-footer{padding:0 14px 12px}
+ .app-view{display:block;min-height:100dvh}
+ .sidebar{display:none}
+ .main-column{min-height:100dvh;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+ .topbar{height:60px;padding:0 12px;position:sticky;top:0}
+ .page-root{padding:16px 12px 24px}
+ .mobile-nav{display:flex}
+ .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid.two,.grid.three{grid-template-columns:1fr}
+ .section-head{align-items:flex-start;flex-wrap:wrap}
+ .section-head>.button{max-width:100%;white-space:normal}
+ .toolbar{align-items:stretch}
+ .toolbar .input{width:100%;min-width:0}
+ .table-wrap{max-width:100%}
+ .modal{max-height:calc(100dvh - 24px);overflow:auto}
+}
+@media(max-width:380px){
+ .auth-card{padding:16px 13px}
+ .topbar-actions{gap:5px}
+ .topbar-actions .button{padding:6px 8px}
+ .mobile-nav button{font-size:8px}
+}
