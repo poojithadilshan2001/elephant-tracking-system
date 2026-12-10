@@ -237,12 +237,12 @@ with subjects as (
   ) as s(elephant_id,device_id,base_lat,base_lon,phase)
 ),
 ticks as (
-  select generate_series(date_trunc('hour',now()-interval '30 days'),date_trunc('hour',now()),interval '4 hours') as recorded_at
+  select generate_series(now()-interval '29 days 21 hours',date_trunc('hour',now()),interval '239 minutes') as recorded_at
 ),
 points as (
   select s.*,t.recorded_at,
     row_number() over(partition by s.elephant_id order by t.recorded_at) as seq,
-    extract(epoch from (t.recorded_at-date_trunc('hour',now()-interval '30 days')))/14400.0 as step_n
+    extract(epoch from (t.recorded_at-date_trunc('hour',now()-interval '30 days')))/14340.0 as step_n
   from subjects s cross join ticks t
 ),
 coords as (
