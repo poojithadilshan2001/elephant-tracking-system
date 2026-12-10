@@ -193,7 +193,7 @@ try {
   await deptPage.locator('#authPassword').fill('QA-Strong-Password-2026');
   await deptPage.locator('#authSubmit').click();
   await deptPage.locator('#appView').waitFor({state:'visible',timeout:10000});
-  assert.equal((await deptPage.locator('#topPortalName').innerText()).toLowerCase(), 'wildlife department · read-only demo');
+  assert.equal((await deptPage.locator('#topPortalName').innerText()).toLowerCase(), 'wildlife department');
   await routeTest.context.close();
 
   // 1. Desktop portal -> signup/login mode changes -> immediate signup -> dashboard.
