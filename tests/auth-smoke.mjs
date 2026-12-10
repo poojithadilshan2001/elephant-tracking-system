@@ -33,7 +33,7 @@ export function createClient() {
   const makeSession = (email, metadata = {}) => {
     const user = { id:'qa-resident-001', email, identities:[{identity_id:'qa-identity-001'}], user_metadata:metadata };
     const requestedPortal = metadata.requested_portal || 'villager';
-    const role = requestedPortal === 'officer' ? 'viewer' : 'villager';
+    const role = requestedPortal === 'officer' ? 'officer' : 'villager';
     state.profile = { id:user.id, email, display_name:metadata.display_name || 'QA Resident', role, is_active:true, village_id:null, requested_portal:requestedPortal };
     return { user, access_token:'qa-access-token', refresh_token:'qa-refresh-token', token_type:'bearer', expires_in:3600 };
   };
@@ -68,10 +68,29 @@ export function createClient() {
       async getSession() { return {data:{session:currentSession},error:null}; }
     },
     from(table) {
+      const villages = [
+        {id:'qa-village-001',name:'QA Test Village',district:'Badulla',centroid_latitude:6.98,centroid_longitude:81.05,is_simulated:true},
+        {id:'qa-village-002',name:'Minneriya',district:'Polonnaruwa',centroid_latitude:8.039,centroid_longitude:80.9,is_simulated:true},
+        {id:'qa-village-003',name:'Giritale',district:'Polonnaruwa',centroid_latitude:8.005,centroid_longitude:80.945,is_simulated:true},
+        {id:'qa-village-004',name:'Habarana',district:'Anuradhapura',centroid_latitude:8.0362,centroid_longitude:80.751,is_simulated:true},
+        {id:'qa-village-005',name:'Kaudulla',district:'Polonnaruwa',centroid_latitude:8.145,centroid_longitude:80.975,is_simulated:true}
+      ];
+      const elephants = [
+        {id:'qa-elephant-001',local_code:'QA-001',name:'Kiri',sex:'female',estimated_age_years:28,status:'active',is_simulated:true},
+        {id:'qa-elephant-002',local_code:'QA-002',name:'Raja',sex:'male',estimated_age_years:32,status:'active',is_simulated:true},
+        {id:'qa-elephant-003',local_code:'QA-003',name:'Nila',sex:'female',estimated_age_years:19,status:'active',is_simulated:true},
+        {id:'qa-elephant-004',local_code:'QA-004',name:'Dala',sex:'male',estimated_age_years:24,status:'active',is_simulated:true},
+        {id:'qa-elephant-005',local_code:'QA-005',name:'Tharu',sex:'female',estimated_age_years:16,status:'active',is_simulated:true}
+      ];
+      const devices = elephants.map((e,i)=>({id:'qa-device-'+(i+1),device_code:'QA-TAG-'+(i+1),assigned_elephant_id:e.id,status:'active',battery_pct:90-i*7,last_seen_at:new Date().toISOString(),is_simulated:true}));
+      const alerts = [{id:'qa-alert-001',alert_type:'village_approach',severity:'medium',title:'[SIMULATION] Test alert',description:'Synthetic alert fixture.',status:'open',latitude:8.04,longitude:80.91,is_simulated:true,created_at:new Date().toISOString()}];
+      const messages = [{id:'qa-message-001',target_village_id:villages[0].id,title:'[SIMULATION] Community notice',message:'QA sample notice.',severity:'caution',radius_km:10,is_published:true,is_simulated:true,created_at:new Date().toISOString()}];
+      const reports = [{id:'qa-report-001',user_id:null,village_id:villages[0].id,report_type:'elephant_sighting',description:'[SIMULATION] QA sample report.',status:'new',is_simulated:true,created_at:new Date().toISOString()}];
+      const byTable = {villages,elephants,devices,alerts,safety_messages:messages,resident_reports:reports,geofences:[],telemetry:[]};
       const query = {
         select(){return query;}, eq(){return query;}, order(){return query;}, limit(){return query;},
         maybeSingle(){return Promise.resolve({data:state.profile,error:null});},
-        then(resolve,reject){return Promise.resolve({data:[],error:null}).then(resolve,reject);}
+        then(resolve,reject){return Promise.resolve({data:byTable[table]||[],error:null}).then(resolve,reject);}
       };
       return query;
     },
@@ -113,14 +132,13 @@ try {
   async function fillValidSignup(page) {
     await page.locator('#authName').fill('QA Resident');
     await page.locator('#authPhone').fill('771234567');
-    await page.locator('#authVillage').fill('QA Test Village');
-    await page.locator('#authDistrict').fill('Badulla');
+    await page.locator('#authVillage option[value="QA Test Village"]').waitFor({state:'attached',timeout:5000});
+    await page.locator('#authVillage').selectOption('QA Test Village');
+    assert.equal(await page.locator('#authDistrict').inputValue(), 'Badulla');
     await page.locator('#authEmail').fill('qa-resident@example.test');
     await page.locator('#authPassword').fill('QA-Strong-Password-2026');
     await page.locator('#authConfirmPassword').fill('QA-Strong-Password-2026');
   }
-
-
   async function fillValidDepartmentSignup(page, nic='123456789V') {
     await page.locator('#authName').fill('QA Department User');
     await page.locator('#authPhone').fill('771234567');
@@ -132,7 +150,7 @@ try {
     await page.locator('#authConfirmPassword').fill('QA-Strong-Password-2026');
   }
 
-  // 0. Department signup is available and creates a read-only demo account.
+  // 0. Department signup creates a full officer workspace account.
   const routeTest = await openApp();
   const deptPage = routeTest.page;
   await deptPage.locator('[data-portal="officer"]').click();
@@ -161,10 +179,10 @@ try {
   assert.equal(deptSignup.options.data.department_name, 'Department of Wildlife Conservation');
   assert.equal(deptSignup.options.data.office_name, 'Jaffna Wildlife Range Office');
   assert.equal(deptSignup.options.data.office_town, 'Jaffna');
-  assert.equal((await deptPage.locator('#topPortalName').innerText()).toLowerCase(), 'wildlife department · read-only demo');
-  assert.equal(await deptPage.locator('#userRoleMini').innerText(), 'Department demo · read-only');
+  assert.equal((await deptPage.locator('#topPortalName').innerText()).toLowerCase(), 'wildlife department');
+  assert.equal(await deptPage.locator('#userRoleMini').innerText(), 'officer');
   await deptPage.locator('[data-page="elephants"]').first().click();
-  assert.equal(await deptPage.locator('[data-action="add-elephant"]').count(), 0, 'Department demo is not allowed to add real elephants');
+  assert.equal(await deptPage.locator('[data-action="add-elephant"]').count(), 1, 'Department officers can add elephant records');
   assert.equal(routeTest.pageErrors.length, 0, 'No uncaught browser errors during Department signup');
 
   // Department users can sign out and sign back into the Department portal.
@@ -209,6 +227,19 @@ try {
   assert.equal(signupCall.options.data.display_name, 'QA Resident');
   assert.equal(signupCall.options.data.contact_phone, '+94771234567');
   assert.equal(signupCall.options.data.requested_portal, 'villager');
+  assert.equal(signupCall.options.data.village_name, 'QA Test Village');
+  assert.equal(signupCall.options.data.district, 'Badulla');
+  assert.equal(await page.locator('[data-page="map"]').count(), 1, 'Village users have access to the community map');
+  assert.equal(await page.locator('[data-page="elephants"]').count(), 1, 'Village users have access to elephant profiles');
+  assert.equal(await page.locator('[data-page="tracking"]').count(), 1, 'Village users have access to movement history');
+  await page.locator('[data-page="map"]').click();
+  assert.equal(await page.locator('#communityMap').isVisible(), true, 'Community map page renders');
+  assert.equal(await page.locator('#routeElephant option').count(), 6, 'Animal route options come from Supabase records');
+  assert.equal(await page.locator('#routeVillage option').count(), 6, 'Village route options come from Supabase records');
+  await page.locator('[data-page="tracking"]').click();
+  assert.equal(await page.locator('#trackingMap').isVisible(), true, 'Community tracking page renders');
+  assert.equal(await page.locator('#trackAnimal option').count(), 6, 'Tracking selector includes all sample elephants');
+  assert.equal(await page.locator('#trackRange').inputValue(), '720', 'Community tracking defaults to 30 days');
   assert.equal(desktop.pageErrors.length, 0, 'No uncaught browser errors during signup');
   await page.locator('#topSignOut').click();
   await page.locator('#portalPicker').waitFor({state:'visible'});
@@ -281,7 +312,7 @@ try {
   assert.equal(tablet.pageErrors.length, 0, 'No uncaught browser errors on tablet');
   await tablet.context.close();
 
-  console.log('AUTH QA PASS: portal selection, sign-up mode, mode reset, validation, signup session, sign-in session, confirmation-required handling, mobile layout, and no uncaught browser errors.');
+  console.log('APP QA PASS: Department officer signup, Community signup, DB-backed village selection, community map/animal/tracking screens, 30-day selection, auth validation, reset and confirmation handling, responsive layout, and no uncaught browser errors.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
