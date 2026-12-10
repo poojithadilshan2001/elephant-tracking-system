@@ -83,3 +83,10 @@
 .feedback.success{display:block;padding:12px 14px;border:1px solid #b8dfc6;border-radius:12px;background:#edf8f0;color:#205b38;line-height:1.45}
 #authSubmit:disabled{opacity:.72;cursor:wait}
 .auth-tab[aria-pressed="true"]{font-weight:700}
+
+
+/* Clear route from staff sign-in to resident self-registration */
+.resident-signup-prompt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;padding:13px 14px;border:1px solid #c9dfd0;border-radius:12px;background:#f1f8f3;color:#294f3a;font-size:13px;flex-wrap:wrap}
+.resident-signup-prompt .text-button{padding:0;text-align:left;font-weight:800;color:var(--green)}
+.resident-signup-prompt .text-button:hover{text-decoration:underline}
+@media(max-width:700px){.resident-signup-prompt{align-items:flex-start;flex-direction:column;gap:5px}}
