@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173f35"><meta name="description" content="Elephant monitoring and village safety information for Sri Lanka.">
+  <title>Elephant Watch Sri Lanka</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="toastHost" class="toast-host" aria-live="polite" aria-atomic="true"></div>
+  <section id="authView" class="auth-view">
+    <div class="auth-aside">
+      <div class="auth-brand"><span class="brand-symbol">🐘</span><div><strong>ELEPHANT WATCH</strong><small>SRI LANKA · WILDLIFE & COMMUNITY SAFETY</small></div></div>
+      <div class="auth-message"><div class="eyebrow">PEOPLE · WILDLIFE · SAFETY</div><h1>Live safer.<br><em>Protect wildlife.</em></h1><p>A shared platform for authorised wildlife officers and village communities. Animal locations are protected and are never shown to the public.</p></div>
+      <div class="auth-aside-foot"><span class="status-dot"></span> Secure access · Role-based information</div>
+    </div>
+    <div class="auth-main"><div class="auth-card-wrap">
+      <div id="portalPicker" class="auth-card"><div class="auth-kicker">WELCOME</div><h2>Choose your access</h2><p class="muted">Select the option that applies to you.</p>
+        <button class="portal-choice" data-portal="officer" type="button"><span class="portal-icon officer-icon">✦</span><span><b>Wildlife Department</b><small>For authorised officers and administrators</small></span><span class="choice-arrow">→</span></button>
+        <button class="portal-choice" data-portal="villager" type="button"><span class="portal-icon resident-icon">⌂</span><span><b>Village Community</b><small>For residents receiving local safety alerts</small></span><span class="choice-arrow">→</span></button>
+        <div class="auth-note"><b>Your safety matters.</b> Exact elephant locations are restricted to authorised staff to protect wildlife.</div>
+      </div>
+      <div id="authFormCard" class="auth-card hidden"><button id="backToPortals" class="text-button" type="button">← Change access type</button><div id="portalLabel" class="auth-kicker">WILDLIFE DEPARTMENT</div><h2 id="authHeading">Sign in</h2><p id="authDescription" class="muted">Enter your registered email and password.</p>
+        <div class="auth-tabs"><button class="auth-tab active" data-auth-mode="login" type="button">Sign in</button><button class="auth-tab" data-auth-mode="signup" type="button">Create account</button></div>
+        <form id="authForm" novalidate><div id="signupFields" class="hidden"><label class="form-label">Your name<input id="authName" class="input" autocomplete="name" maxlength="100" placeholder="Enter your full name"></label>
+          <div id="villageFields" class="hidden form-grid two"><label class="form-label">Village<input id="authVillage" class="input" maxlength="100" placeholder="Your village"></label><label class="form-label">District<input id="authDistrict" class="input" maxlength="80" placeholder="Your district"></label></div>
+          <label id="languageField" class="form-label hidden">Language<select id="authLanguage" class="input"><option value="si">සිංහල</option><option value="ta">தமிழ்</option><option value="en">English</option></select></label></div>
+          <label class="form-label">Email address<input id="authEmail" class="input" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+          <label class="form-label">Password<input id="authPassword" class="input" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
+          <button id="authSubmit" class="button primary full" type="submit">Sign in</button></form>
+        <div class="auth-bottom"><button id="forgotPassword" class="text-button" type="button">Forgot password?</button><span id="authModeHint">Access is limited to approved accounts.</span></div><div id="authFeedback" class="feedback hidden" role="status"></div>
+      </div>
+      <div id="pendingCard" class="auth-card hidden"><div class="pending-mark">✓</div><div class="auth-kicker">REQUEST RECEIVED</div><h2 id="pendingTitle">Your account is awaiting approval</h2><p id="pendingDescription" class="muted">Your email is confirmed. An administrator must approve your access before you can use this portal.</p><button id="pendingSignOut" class="button secondary full" type="button">Sign out</button></div>
+    </div><div class="auth-footer">Elephant Watch Sri Lanka · Community safety information is not a substitute for emergency services.</div></div>
+  </section>
+  <div id="appView" class="app-view hidden"><aside class="sidebar"><div class="app-brand"><span class="brand-symbol">🐘</span><div><strong>ELEPHANT WATCH</strong><small id="brandRole">WILDLIFE PORTAL</small></div></div><div class="sidebar-scroll"><div id="sidebarNav"></div></div>
+    <div class="sidebar-bottom"><div class="privacy-mini"><span>🔒</span><div><b>Protected locations</b><small>Exact animal positions are staff-only.</small></div></div><button id="sidebarProfile" class="profile-mini" type="button"><span class="avatar" id="userAvatar">EW</span><span class="profile-lines"><b id="userNameMini">User</b><small id="userRoleMini">Account</small></span><span class="profile-menu">⋯</span></button></div></aside>
+    <div class="main-column"><header class="topbar"><div class="topbar-title"><div class="mobile-brand"><span class="brand-symbol">🐘</span><b>ELEPHANT WATCH</b></div><div class="desktop-heading"><span id="topPortalName">Wildlife portal</span><h1 id="pageHeading">Overview</h1></div></div><div class="topbar-actions"><span id="connectionStatus" class="connection-chip"><i class="status-dot"></i><span>Connecting</span></span><button id="topNotifications" class="icon-button" type="button" title="Notifications" aria-label="Notifications">♢<span id="notificationDot" class="notification-dot hidden"></span></button><button id="topSignOut" class="button quiet small" type="button">Sign out</button></div></header><main id="pageRoot" class="page-root" tabindex="-1"></main><nav id="mobileNav" class="mobile-nav" aria-label="Main navigation"></nav></div>
+  </div><div id="modalHost"></div>
+  <script src="./app-config.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script><script type="module" src="./app.js"></script>
+</body></html>
