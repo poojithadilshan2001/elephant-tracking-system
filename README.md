@@ -1,47 +1,124 @@
 # Elephant Watch Sri Lanka
 
-Mobile-first wildlife monitoring and village safety application for Sri Lanka.
+A mobile-first elephant monitoring and village safety application for Sri Lanka. This branch is configured as a fully interactive, Supabase-backed client evaluation build.
 
-## Published site
+## Published application
 
-Expected Pages URL: https://poojithadilshan2001.github.io/elephant-tracking-system/
+https://poojithadilshan2001.github.io/elephant-tracking-system/
 
-The GitHub Actions Pages workflow deploys the repository root on each push to `main`.
+GitHub Actions runs browser QA and deploys the repository root to GitHub Pages on pushes to `main`.
 
-## Supabase project
+## Backend
 
-Project: Elephant Tracking System  
-Project ID: `jnslgsdgtditjpjqbnui`  
-URL: https://jnslgsdgtditjpjqbnui.supabase.co
+Supabase project ID: `jnslgsdgtditjpjqbnui`  
+Supabase URL: https://jnslgsdgtditjpjqbnui.supabase.co
 
-The frontend uses the public publishable key in `app-config.js`. This key is intended for browser use. Never place a Supabase service-role or secret key in GitHub or browser code. Private data must remain protected by RLS.
+The browser application uses the public publishable key in `app-config.js`. Never place a Supabase service-role key or database secret in frontend code or GitHub. Data access is handled by Supabase tables, functions and row-level security.
 
-### Temporary prototype authentication
+## Client-evaluation features
 
-Use Supabase Email + Password only:
+### Wildlife Department portal
 
-- Authentication → Sign In / Providers → Email: **Enabled**
-- **Confirm email: OFF**
-- Phone provider: **Disabled**
-- Allow new users to sign up: **ON**
+Department self-registration creates an active `officer` account for the client evaluation phase. The portal includes the current application operations:
 
-Both portals now offer the same **Sign in** and **Create account** options. Village Community self-registration creates an active `villager` account. Wildlife Department self-registration creates an active `viewer` account, which is a read-only demo role for testing.
+- Monitoring overview and interactive map.
+- Animal register with create/edit actions.
+- 30-day GPS movement trails and tracking history.
+- Alerts with acknowledgement.
+- Village safety-message publishing.
+- Resident report review.
+- Village and GPS-device registers.
+- Account and system information.
 
-Department demo accounts can view simulated sample records only. They cannot access real elephant telemetry, real location snapshots, geofence boundaries, operational alerts, resident reports, or data-changing controls. They do not receive `officer`, `researcher`, or `admin` privileges. This avoids exposing protected wildlife locations while public Department signup is enabled for testing.
+### Village Community portal
 
-The registration form collects name, email, Sri Lankan mobile number, password and password re-entry. Village Community additionally collects village and district. Wildlife Department additionally collects NIC, department, office/unit name and office town. Language selection is disabled and the prototype defaults to English.
+Resident accounts have a community-facing interface with:
 
-Mobile number, NIC and Department office details are stored in the non-exposed `private.profile_contact_data` schema. The email address is stored in the user's profile. These details are collected as contact information and are not independently verified in this prototype.
+- Community map with sample animal tracks and village locations.
+- Sample elephant profiles.
+- 24-hour, 7-day and 30-day movement history.
+- GPS-fix count and travelled-distance estimate.
+- Road-route calculation from the latest animal fix to a selected village centre.
+- Safety messages distributed by the profile's selected village and message radius.
+- Sighting and incident report submission.
+- Report history, including clearly identified sample review records.
 
-This no-confirmation, open self-registration setup is for internal demonstration/testing only. Before a public release, require verified staff onboarding, re-enable email confirmation, configure trusted SMTP, apply rate limits/CAPTCHA, and review role policies.
+Residents can explore the sample movement dataset, but raw non-simulated live telemetry remains restricted to authorised staff roles. The sample data is not a real animal position or a current wildlife warning.
 
-### Public registration and staff access
+## Supabase sample dataset
 
-No manual approval is required for the temporary Department demo role. A trusted administrator must provision or promote real staff accounts only after verifying identity and employment. The database trigger assigns only the least-privileged role based on the selected portal; it never assigns an elevated staff role from browser metadata.
+The application does not hardcode example elephant locations in the frontend. The client-evaluation data is stored in Supabase and loaded through the application data queries.
 
-### First administrator bootstrap
+Current dataset:
 
-Register a resident account through the Village Community portal using email and password, then run this query in Supabase SQL Editor with that exact email:
+| Dataset | Records | Notes |
+|---|---:|---|
+| Simulated elephant profiles | 5 | Kiri, Raja, Nila, Dala and Tharu |
+| Simulated GPS devices | 5 | One sample tag assigned to each animal |
+| Simulated village locations | 5 | Minneriya, Giritale, Habarana, Kaudulla and Hingurakgoda |
+| Simulated telemetry fixes | 905 | 181 fixes per elephant over 30 days, sampled every four hours |
+| Simulated geofence records | 3 | Stored spatial boundaries |
+| Simulated alerts | 5 | Battery, delayed telemetry, village approach, boundary and report examples |
+| Simulated safety messages | 3 | Published for sample villages |
+| Simulated resident reports | 3 | Used to test the staff review interface |
+
+Every sample record is flagged `is_simulated = true`. Sample names, telemetry paths and alerts are synthetic. They must not be described to the client or public as actual tagged wildlife.
+
+The tracking distance is calculated along consecutive GPS fixes using a geodesic/Haversine calculation. It is a sampled breadcrumb distance, not a verified walking route between fixes.
+
+## Mapping and road routing
+
+The map has road, satellite and satellite-with-transport-label layers. It uses OpenStreetMap road tiles and Esri imagery/transport labels, with visible provider attribution.
+
+The road-route control calls the OSRM public routing endpoint to estimate a mapped road route and driving distance/time from an elephant's latest stored GPS point to a selected village centre. This is a response-access road route; it is not an elephant movement path.
+
+The public OSRM demo service is a best-effort evaluation service, not a production SLA. Its published usage policy limits requests to reasonable non-commercial use and no more than one request per second. For a production deployment or sustained client traffic, replace it with a managed or self-hosted routing service.
+
+OpenStreetMap's standard tile service is also best-effort and requires visible attribution, a valid page referrer and normal browser caching. Do not scrape, prefetch or bulk-download tiles. Review the tile provider's current policy before a production launch.
+
+- OpenStreetMap tile policy: https://operations.osmfoundation.org/policies/tiles/
+- OSRM demo-server policy: https://github.com/Project-OSRM/osrm-backend/wiki/Demo-server
+
+## Authentication and current evaluation configuration
+
+Use Supabase Email + Password:
+
+- Email provider: enabled.
+- Confirm email: OFF for immediate client test accounts.
+- Allow new users to sign up: ON.
+- Phone provider: disabled; the mobile number is collected as contact information, not SMS login.
+
+Both portals have the same Sign in / Create account options. Department registration collects full name, Sri Lankan mobile, NIC, department, office/unit, office town, email and password. Community registration collects full name, mobile, village, district, email and password. Village choices are populated from Supabase, and the district is filled from the selected database record. The UI uses English.
+
+Mobile numbers are entered as nine digits after the fixed `+94` prefix. NIC format validation accepts either 12 digits or 9 digits followed by V/X. NIC format is checked but identity is not independently verified.
+
+Mobile, NIC and Department office details are stored in the non-exposed `private.profile_contact_data` schema. Email and the basic application profile are stored separately.
+
+## Important security boundary for this client build
+
+This is an open client-evaluation configuration, not a production security posture. Department self-registration currently assigns the `officer` role without independent employment verification, as requested for the client evaluation. The GitHub Pages address is publicly reachable; sharing the link only with a client is not the same as access control.
+
+**Use only synthetic/test records during this phase. Do not upload real elephant locations, real field telemetry, sensitive incident details or confidential staff data until staff identity verification, email verification, abuse controls and a complete RLS/security review are implemented.** A person who obtains the public application link can create an account.
+
+The current database has role-based policies that keep non-simulated animal telemetry and locations out of the Villager portal. This separation must remain in place when actual GPS feeds are connected.
+
+Supabase Security Advisor has also reported outstanding warnings about several callable SECURITY DEFINER functions. These have not been cleared as part of this client-evaluation update and must be reviewed before production.
+
+## Not connected yet
+
+The current build exercises the user interfaces and Supabase workflows with stored sample records. It does not yet connect to:
+
+- Physical elephant GPS tags or an authenticated hardware-ingestion gateway.
+- An automatic live geofence/proximity event engine that evaluates incoming tag telemetry.
+- Native mobile push notifications or SMS delivery.
+- A verified Wildlife Department identity provider or officer approval workflow.
+- An authoritative production village boundary dataset.
+
+A map path is only as current as the GPS records stored in Supabase. A line between two fixes does not prove the animal travelled along that exact line.
+
+## First administrator
+
+Register a trusted account, then promote that account to admin from Supabase SQL Editor:
 
 ```sql
 update public.profiles
@@ -49,52 +126,28 @@ set role = 'admin', is_active = true, updated_at = now()
 where email = 'YOUR_EMAIL_ADDRESS';
 ```
 
-Then sign out and sign back in. Do this only for the trusted system administrator.
+Do this only for a controlled system administrator account. Revoke public self-registration or change the role-assignment flow before making a public production deployment.
 
+## Quality checks
 
+The GitHub Actions workflow runs:
 
-### Authentication QA
+- JavaScript syntax checks.
+- Browser authentication tests with a mocked Supabase client.
+- Department signup/login and role/navigation checks.
+- Community signup and database-backed village selection.
+- Community map, animal register and movement-history screen checks.
+- Form validation, password-reset request flow and confirmation-required messaging.
+- Mobile/tablet horizontal-overflow checks and uncaught browser-error checks.
 
-The GitHub Actions workflow runs browser-based smoke tests before publishing the site. Tests cover portal selection, sign-in/sign-up mode switching, clearing stale signup values, form validation, mocked signup and login sessions, the Confirm email configuration-mismatch message, mobile horizontal overflow, and uncaught browser errors. These are frontend integration tests with a mocked Supabase Auth client; they do not prove live email delivery or the current Auth dashboard settings.
-
-## User roles
-
-- Admin: account approvals, role management, village/device management and full staff functions.
-- Officer: verified staff access to operational elephant records, live telemetry, alerts, reports and safety messages.
-- Viewer: read-only Department demo account; sample records only, with no real telemetry, geofence or write access.
-- Villager: safety messages scoped to the resident's registered village, submit sightings/issues and read only their own submitted reports.
-
-Exact elephant GPS coordinates and movement paths remain restricted to verified staff roles. Do not add a public endpoint for raw telemetry.
-
-## Map configuration
-
-The current map uses Esri satellite imagery with road labels and an OpenStreetMap road layer. A Google Maps browser key is not currently set. To use Google Maps, create a browser key in Google Cloud, enable Maps JavaScript API and Routes API, add billing, restrict the key to the exact GitHub Pages referrer and required APIs, then configure the application integration. Do not use an unrestricted key.
-
-## Important limitations before field deployment
-
-- Supabase currently contains illustrative sample elephant, device, telemetry, village and alert records. These are not live wildlife positions.
-- Current villages are sample/simulated records; verified village points and authoritative boundary polygons must be entered before operational audience targeting.
-- Real tag hardware ingestion, authenticated device gateway, automatic geofence alert engine and operating-system push notifications are not implemented. In-app Supabase Realtime updates are not the same as mobile push notifications.
-- Use reviewed/archived records rather than hard-deleting animal records with linked movement history.
-- Tracking lines connect received GPS fixes only. A gap between fixes is not a verified route.
-- Live field use requires DWC approval, wildlife/veterinary/animal-ethics oversight, security review and a field validation programme.
+These automated tests validate frontend flows with mocked Supabase Auth. They do not independently prove live Auth email delivery, production RLS behaviour under real user tokens, OSRM route availability, tile-provider uptime or hardware integration. Those still require live end-to-end testing before any operational rollout.
 
 ## Local development
 
-Serve the folder over a local HTTP server:
+Serve the project from the repository root:
 
 ```bash
 python -m http.server 8000
 ```
 
-Open http://localhost:8000. Geolocation and service-worker features require HTTPS in production (localhost is allowed for development).
-
-
-## Authentication and contact data (demo configuration)
-
-- Sign-in uses email and password in both portals. Mobile numbers are collected as contact details, not as SMS login credentials.
-- Mobile numbers are entered as nine digits after the fixed `+94` prefix and normalized to E.164.
-- Department registration requires a Sri Lankan NIC, department, office/unit and office town. NIC validation accepts the old 9-digit plus V/X format or the new 12-digit numeric format.
-- Password reset asks users to type the registered email address before requesting a reset email. Actual delivery depends on the Supabase Auth email/SMTP configuration.
-- The app stores the last visited dashboard section per signed-in account and restores it after a page refresh.
-- Do not delete Supabase records, audit history, Auth users, database policies or migration history as routine cleanup. They are operational/security data.
+Open http://localhost:8000. Geolocation and service-worker features require HTTPS in production; localhost is allowed during development.
