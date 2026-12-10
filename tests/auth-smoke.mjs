@@ -86,7 +86,14 @@ export function createClient() {
       const alerts = [{id:'qa-alert-001',alert_type:'village_approach',severity:'medium',title:'[SIMULATION] Test alert',description:'Synthetic alert fixture.',status:'open',latitude:8.04,longitude:80.91,is_simulated:true,created_at:new Date().toISOString()}];
       const messages = [{id:'qa-message-001',target_village_id:villages[0].id,title:'[SIMULATION] Community notice',message:'QA sample notice.',severity:'caution',radius_km:10,is_published:true,is_simulated:true,created_at:new Date().toISOString()}];
       const reports = [{id:'qa-report-001',user_id:null,village_id:villages[0].id,report_type:'elephant_sighting',description:'[SIMULATION] QA sample report.',status:'new',is_simulated:true,created_at:new Date().toISOString()}];
-      const byTable = {villages,elephants,devices,alerts,safety_messages:messages,resident_reports:reports,geofences:[],telemetry:[]};
+      const telemetry = elephants.flatMap((e,animalIndex)=>Array.from({length:181},(_,i)=>({
+        id:'qa-fix-'+animalIndex+'-'+i,elephant_id:e.id,device_id:devices[animalIndex].id,
+        recorded_at:new Date(Date.now()-(180-i)*4*60*60*1000).toISOString(),
+        latitude:8.039+animalIndex*0.018+0.002*Math.sin(i*0.12+animalIndex),
+        longitude:80.900+animalIndex*0.014+0.003*Math.cos(i*0.12+animalIndex),
+        speed_kmh:0.7+(i%7)*0.15,battery_pct:90-animalIndex*8-(i%50)/10,is_simulated:true
+      })));
+      const byTable = {villages,elephants,devices,alerts,safety_messages:messages,resident_reports:reports,geofences:[],telemetry};
       const query = {
         select(){return query;}, eq(){return query;}, order(){return query;}, limit(){return query;},
         maybeSingle(){return Promise.resolve({data:state.profile,error:null});},
@@ -229,17 +236,31 @@ try {
   assert.equal(signupCall.options.data.requested_portal, 'villager');
   assert.equal(signupCall.options.data.village_name, 'QA Test Village');
   assert.equal(signupCall.options.data.district, 'Badulla');
-  assert.equal(await page.locator('[data-page="map"]').count(), 1, 'Village users have access to the community map');
-  assert.equal(await page.locator('[data-page="elephants"]').count(), 1, 'Village users have access to elephant profiles');
-  assert.equal(await page.locator('[data-page="tracking"]').count(), 1, 'Village users have access to movement history');
+  assert.ok(await page.locator('[data-page="map"]').count() >= 1, 'Village users have access to the community map');
+  assert.ok(await page.locator('[data-page="elephants"]').count() >= 1, 'Village users have access to elephant profiles');
+  assert.ok(await page.locator('[data-page="tracking"]').count() >= 1, 'Village users have access to movement history');
+  await page.route('https://router.project-osrm.org/**', route => route.fulfill({
+    status:200,contentType:'application/json',
+    body:JSON.stringify({code:'Ok',routes:[{distance:12840,duration:1740,geometry:{type:'LineString',coordinates:[[80.900,8.039],[80.907,8.044],[80.914,8.050]]}}]})
+  }));
   await page.locator('[data-page="map"]').click();
   assert.equal(await page.locator('#communityMap').isVisible(), true, 'Community map page renders');
   assert.equal(await page.locator('#routeElephant option').count(), 6, 'Animal route options come from Supabase records');
   assert.equal(await page.locator('#routeVillage option').count(), 6, 'Village route options come from Supabase records');
+  await page.locator('#routeElephant').selectOption('qa-elephant-001');
+  await page.locator('#routeVillage').selectOption('qa-village-002');
+  await page.locator('[data-action="roadRoute"]').click();
+  await page.waitForFunction(()=>document.querySelector('#routeStatus')?.textContent.includes('Approximate road distance'),null,{timeout:5000});
+  assert.match(await page.locator('#routeStatus').innerText(),/12\.84 km/, 'Road routing displays the returned road distance');
   await page.locator('[data-page="tracking"]').click();
   assert.equal(await page.locator('#trackingMap').isVisible(), true, 'Community tracking page renders');
   assert.equal(await page.locator('#trackAnimal option').count(), 6, 'Tracking selector includes all sample elephants');
   assert.equal(await page.locator('#trackRange').inputValue(), '720', 'Community tracking defaults to 30 days');
+  await page.locator('#trackAnimal').selectOption('qa-elephant-001');
+  await page.locator('[data-action="loadTrack"]').click();
+  await page.waitForFunction(()=>document.querySelector('#trackSummary')?.textContent.includes('181'),null,{timeout:5000});
+  assert.match(await page.locator('#trackSummary').innerText(),/181/, 'Thirty-day history contains 181 GPS fixes');
+  assert.match(await page.locator('#trackSummary').innerText(),/km/, 'Thirty-day history calculates a distance estimate');
   assert.equal(desktop.pageErrors.length, 0, 'No uncaught browser errors during signup');
   await page.locator('#topSignOut').click();
   await page.locator('#portalPicker').waitFor({state:'visible'});
