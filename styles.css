@@ -76,3 +76,10 @@
 #signupFields{display:grid;gap:12px}
 #signupFields .form-label{margin:0}
 @media(max-width:700px){.otp-actions{align-items:flex-start;flex-direction:column;gap:4px}.otp-input{font-size:1.35rem}}
+
+
+/* Authentication feedback and interaction states */
+.feedback.error{display:block;padding:12px 14px;border:1px solid #efc3bd;border-radius:12px;background:#fff1ee;color:#9b2f29;line-height:1.45}
+.feedback.success{display:block;padding:12px 14px;border:1px solid #b8dfc6;border-radius:12px;background:#edf8f0;color:#205b38;line-height:1.45}
+#authSubmit:disabled{opacity:.72;cursor:wait}
+.auth-tab[aria-pressed="true"]{font-weight:700}
