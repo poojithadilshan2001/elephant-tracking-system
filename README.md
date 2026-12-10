@@ -56,7 +56,7 @@ Current dataset:
 | Simulated elephant profiles | 5 | Kiri, Raja, Nila, Dala and Tharu |
 | Simulated GPS devices | 5 | One sample tag assigned to each animal |
 | Simulated village locations | 5 | Minneriya, Giritale, Habarana, Kaudulla and Hingurakgoda |
-| Simulated telemetry fixes | 905 | 181 fixes per elephant over 30 days, sampled every four hours |
+| Simulated telemetry fixes | 905 | 181 fixes per elephant over 30 days, sampled approximately every four hours |
 | Simulated geofence records | 3 | Stored spatial boundaries |
 | Simulated alerts | 5 | Battery, delayed telemetry, village approach, boundary and report examples |
 | Simulated safety messages | 3 | Published for sample villages |
