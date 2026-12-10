@@ -117,6 +117,19 @@ try {
     await page.locator('#authConfirmPassword').fill('QA-Strong-Password-2026');
   }
 
+  // 0. Staff sign-in must clearly route residents to the separate community signup.
+  const routeTest = await openApp();
+  await routeTest.page.locator('[data-portal="officer"]').click();
+  await routeTest.page.locator('#authFormCard').waitFor({state:'visible'});
+  assert.equal(await routeTest.page.locator('#signupTab').isVisible(), false, 'Staff public signup remains disabled');
+  assert.equal(await routeTest.page.locator('#authTabs').isVisible(), false, 'No confusing single-tab strip on staff login');
+  await routeTest.page.locator('#residentSignupPrompt').waitFor({state:'visible'});
+  await routeTest.page.locator('[data-action="residentSignup"]').click();
+  assert.equal(await routeTest.page.locator('#portalLabel').innerText(), 'VILLAGE COMMUNITY');
+  assert.equal(await routeTest.page.locator('#signupFields').isVisible(), true, 'Resident CTA opens signup directly');
+  assert.equal(await routeTest.page.locator('#authSubmit').innerText(), 'Create account');
+  await routeTest.context.close();
+
   // 1. Desktop portal -> signup/login mode changes -> immediate signup -> dashboard.
   const desktop = await openApp();
   const {page} = desktop;
