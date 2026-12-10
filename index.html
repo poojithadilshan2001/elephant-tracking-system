@@ -25,17 +25,15 @@
       </div>
       <div id="authFormCard" class="auth-card hidden"><button id="backToPortals" class="text-button" type="button">← Change access type</button><div id="portalLabel" class="auth-kicker">VILLAGE COMMUNITY</div><h2 id="authHeading">Sign in</h2><p id="authDescription" class="muted">Use the same email address or mobile number you registered with.</p>
         <div id="authTabs" class="auth-tabs"><button class="auth-tab active" data-auth-mode="login" type="button">Sign in</button><button id="signupTab" class="auth-tab" data-auth-mode="signup" type="button">Create account</button></div><div id="residentSignupPrompt" class="resident-signup-prompt hidden"><span>Are you a village resident?</span><button class="text-button" type="button" data-action="residentSignup">Create a Village Community account <span aria-hidden="true">→</span></button></div>
-        <form id="authForm" novalidate><div id="signupFields" class="hidden">
+        <form id="authForm" novalidate autocomplete="off"><div id="signupFields" class="hidden">
           <label class="form-label">Full name<input id="authName" class="input" autocomplete="name" maxlength="100" required placeholder="Enter your full name"></label>
           <label class="form-label">Mobile number<div class="phone-field"><span>+94</span><input id="authPhone" class="input" type="tel" inputmode="numeric" maxlength="9" autocomplete="tel-national" required placeholder="7XXXXXXXX"></div><small class="field-hint">Enter the 9 digits after +94.</small></label>
-          <label class="form-label">NIC number <span class="muted">(optional)</span><input id="authNic" class="input" type="text" maxlength="12" autocomplete="off" placeholder="9 digits + V/X or 12 digits"></label>
           <div id="villageFields" class="form-grid two"><label class="form-label">Village<input id="authVillage" class="input" maxlength="100" required placeholder="Your village"></label><label class="form-label">District<input id="authDistrict" class="input" maxlength="80" required placeholder="Your district"></label></div>
           <label id="languageField" class="form-label">Preferred language<select id="authLanguage" class="input"><option value="si">සිංහල</option><option value="ta">தமிழ்</option><option value="en">English</option></select></label>
-          <div class="notice warn">Email and SMS verification are temporarily disabled for this prototype. Use a real email address.</div>
           <label class="form-label">Confirm password<input id="authConfirmPassword" class="input" type="password" minlength="8" autocomplete="new-password" required placeholder="Re-enter your password"></label>
         </div>
-          <label class="form-label"><span id="authIdentifierLabel">Email address</span><input id="authEmail" class="input" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required placeholder="name@example.com"></label>
-          <label class="form-label">Password<input id="authPassword" class="input" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
+          <label class="form-label"><span id="authIdentifierLabel">Email address</span><input id="authEmail" class="input" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" required placeholder="name@example.com"></label>
+          <label class="form-label">Password<input id="authPassword" class="input" type="password" autocomplete="off" minlength="8" required placeholder="At least 8 characters"></label>
           <button id="authSubmit" class="button primary full" type="submit">Sign in</button></form>
         <div class="auth-bottom"><button id="forgotPassword" class="text-button" type="button">Forgot password?</button><span id="authModeHint">Sign in with your registered email and password.</span></div><div id="authFeedback" class="feedback hidden" role="status" aria-live="polite" aria-atomic="true"></div>
       </div>
