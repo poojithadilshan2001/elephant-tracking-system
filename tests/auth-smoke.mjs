@@ -126,7 +126,7 @@ try {
       });
       window.L = {
         tileLayer(){return makeLayer();},
-        map(id){return {id,layers:new Set(),remove(){this.removed=true;},hasLayer(layer){return this.layers.has(layer);},removeLayer(layer){this.layers.delete(layer);},fitBounds(){},setView(){},invalidateSize(){}}},
+        map(id){return {id,layers:new Set(),remove(){this.removed=true;},hasLayer(layer){return this.layers.has(layer);},removeLayer(layer){this.layers.delete(layer);return this;},fitBounds(){return this;},setView(){return this;},invalidateSize(){return this;}}},
         control:{scale(){return makeLayer();}},
         circleMarker(){return makeLayer();},
         polyline(){return makeLayer();},
