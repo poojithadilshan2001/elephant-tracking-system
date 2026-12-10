@@ -117,11 +117,11 @@ try {
     await context.addInitScript(({confirmEmail}) => {
       window.__EW_AUTH_MOCK__ = { confirmEmail, signupError:null, loginError:null, profile:null, calls:{} };
       const makeLayer = () => ({
-        _map:null,
+        _map:null,layers:new Set(),
         addTo(map){this._map=map;map.layers.add(this);return this;},
         bindPopup(){return this;},
         remove(){if(this._map)this._map.layers.delete(this);return this;},
-        clearLayers(){return this;},
+        clearLayers(){this.layers.clear();return this;},
         getBounds(){return [[8.0,80.9],[8.2,81.0]];}
       });
       window.L = {
