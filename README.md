@@ -58,7 +58,7 @@ Current dataset:
 | Simulated village locations | 5 | Minneriya, Giritale, Habarana, Kaudulla and Hingurakgoda |
 | Simulated telemetry fixes | 905 | 181 fixes per elephant over 30 days, sampled approximately every four hours |
 | Simulated geofence records | 3 | Stored spatial boundaries |
-| Simulated alerts | 5 | Battery, delayed telemetry, village approach, boundary and report examples |
+| Simulated alerts | 7 | Battery, delayed telemetry, village approach, boundary and report examples |
 | Simulated safety messages | 3 | Published for sample villages |
 | Simulated resident reports | 3 | Used to test the staff review interface |
 
