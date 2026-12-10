@@ -150,7 +150,14 @@ try {
 
   // 2. Login submits the email/password pair and opens the application.
   await chooseCommunity(page);
+  await page.evaluate(() => { window.__EW_AUTH_MOCK__.loginError = 'Invalid login credentials'; });
   await page.locator('#authEmail').fill('qa-resident@example.test');
+  await page.locator('#authPassword').fill('Wrong-password-2026');
+  await page.locator('#authSubmit').click();
+  await page.locator('#authFeedback').waitFor({state:'visible'});
+  assert.match(await page.locator('#authFeedback').innerText(), /email address or password is incorrect/i);
+  assert.equal(await page.locator('#appView').isVisible(), false);
+  await page.evaluate(() => { window.__EW_AUTH_MOCK__.loginError = null; });
   await page.locator('#authPassword').fill('QA-Strong-Password-2026');
   await page.locator('#authSubmit').click();
   await page.locator('#appView').waitFor({state:'visible',timeout:10000});
