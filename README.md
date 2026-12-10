@@ -16,20 +16,28 @@ URL: https://jnslgsdgtditjpjqbnui.supabase.co
 
 The frontend uses the public publishable key in `app-config.js`. This key is intended for browser use. Never place a Supabase service-role or secret key in GitHub or browser code. Private data must remain protected by RLS.
 
-### Required Authentication URL configuration
+### Authentication setup
 
 In Supabase Dashboard → Authentication → URL Configuration, set:
 
 - Site URL: `https://poojithadilshan2001.github.io/elephant-tracking-system/`
 - Additional Redirect URL: `https://poojithadilshan2001.github.io/elephant-tracking-system/**`
 
-Keep email confirmation enabled. Test signup/confirmation with a dedicated mailbox. The app expects a verified address before the user can sign in.
+For email OTP registration, keep Confirm email enabled and set the Confirm signup email template to include `{{ .Token }}` (not only a confirmation link). Configure custom SMTP before public use; Supabase's default email sender is rate-limited and best-effort.
 
-### First administrator
+For SMS registration, enable Confirm phone and configure a supported SMS provider (for example Twilio or Vonage) in Authentication → Sign In / Providers. Test delivery to Sri Lankan +94 numbers and configure rate limits/CAPTCHA before public launch. The user chooses exactly one OTP channel at signup. The other contact method is stored as unverified contact information for possible later verification.
 
-1. Register using the Wildlife Department portal.
-2. Confirm the registration email.
-3. In Supabase SQL Editor, run this query with your exact email:
+The app's resend control has a 60-second cooldown. The actual OTP expiry is controlled by Supabase Auth provider settings and must also be configured there; the browser timer cannot enforce server-side OTP expiry.
+
+### Public registration and staff access
+
+Public self-registration creates an active `villager` account after the selected email or SMS OTP is verified. No pending-approval screen is used for resident accounts. The database trigger deliberately ignores user-supplied role metadata and always assigns the least-privileged resident role.
+
+Wildlife Department accounts are not available for public self-registration. An administrator must provision staff accounts and assign the appropriate staff role. This prevents a public user from granting themselves access to precise elephant GPS locations.
+
+### First administrator bootstrap
+
+Register a resident account through the Village Community portal, verify the selected OTP, and then run this query in Supabase SQL Editor with that exact verified contact email:
 
 ```sql
 update public.profiles
@@ -37,9 +45,9 @@ set role = 'admin', is_active = true, updated_at = now()
 where email = 'YOUR_EMAIL_ADDRESS';
 ```
 
-4. Sign out and sign back in.
+Then sign out and sign back in. Do this only for the trusted system administrator.
 
-New user registrations are pending/inactive until reviewed by an administrator. Villagers must be assigned to an approved real village before activation.
+
 
 ## User roles
 
