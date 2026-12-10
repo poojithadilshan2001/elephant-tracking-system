@@ -138,12 +138,16 @@ try {
   await page.locator('#signupTab').click();
   assert.equal(await page.locator('#authSubmit').innerText(), 'Create account');
   assert.equal(await page.locator('#signupFields').isVisible(), true);
+  assert.equal(await page.locator('#authEmail').inputValue(), '', 'Signup starts with a blank email field');
+  assert.equal(await page.locator('#authPassword').inputValue(), '', 'Signup starts with a blank password field');
 
   await page.locator('#authName').fill('This value must clear');
   await page.locator('[data-auth-mode="login"]').click();
   assert.equal(await page.locator('#authSubmit').innerText(), 'Sign in');
   assert.equal(await page.locator('#signupFields').isVisible(), false);
   assert.equal(await page.locator('#authName').inputValue(), '');
+  assert.equal(await page.locator('#authEmail').inputValue(), '', 'Switching modes clears the email field');
+  assert.equal(await page.locator('#authPassword').inputValue(), '', 'Switching modes clears the password field');
   await page.locator('[data-auth-mode="signup"]').click();
   assert.equal(await page.locator('#authSubmit').innerText(), 'Create account');
 
@@ -195,6 +199,7 @@ try {
   // 4. Mobile layout: authentication controls must fit without horizontal overflow.
   const mobile = await openApp({viewport:{width:390,height:844}});
   await chooseCommunity(mobile.page);
+  await mobile.page.locator('#signupTab').click();
   const layout = await mobile.page.evaluate(() => ({
     viewport:window.innerWidth,
     documentWidth:document.documentElement.scrollWidth,
@@ -204,6 +209,16 @@ try {
   assert.ok(layout.documentWidth <= layout.viewport, `No horizontal overflow: ${JSON.stringify(layout)}`);
   assert.equal(mobile.pageErrors.length, 0, 'No uncaught browser errors on mobile');
   await mobile.context.close();
+
+  // 5. Tablet layout must not create horizontal overflow or hide the primary action.
+  const tablet = await openApp({viewport:{width:820,height:900}});
+  await chooseCommunity(tablet.page);
+  await tablet.page.locator('#signupTab').click();
+  const tabletLayout = await tablet.page.evaluate(() => ({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,button:document.querySelector('#authSubmit').getBoundingClientRect().toJSON()}));
+  assert.ok(tabletLayout.documentWidth <= tabletLayout.viewport, `Tablet has no horizontal overflow: ${JSON.stringify(tabletLayout)}`);
+  assert.ok(tabletLayout.button.width > 0 && tabletLayout.button.height > 0, 'Tablet primary action is visible');
+  assert.equal(tablet.pageErrors.length, 0, 'No uncaught browser errors on tablet');
+  await tablet.context.close();
 
   console.log('AUTH QA PASS: portal selection, sign-up mode, mode reset, validation, signup session, sign-in session, confirmation-required handling, mobile layout, and no uncaught browser errors.');
 } finally {
