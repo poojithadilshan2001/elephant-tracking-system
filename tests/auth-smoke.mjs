@@ -164,8 +164,19 @@ try {
   await page.locator('#topSignOut').click();
   await page.locator('#portalPicker').waitFor({state:'visible'});
 
-  // 2. Login submits the email/password pair and opens the application.
+  // 2. Password reset must ask for an address and never reuse the login field silently.
   await chooseCommunity(page);
+  await page.locator('#forgotPassword').click();
+  assert.equal(await page.locator('#resetIdentifier').inputValue(), '', 'Reset email field starts blank');
+  await page.locator('[data-action="sendReset"]').click();
+  assert.equal(await page.locator('#resetIdentifier').isVisible(), true, 'Invalid reset request keeps the dialog open');
+  assert.equal(await page.evaluate(() => window.__EW_AUTH_MOCK__.calls.resetPasswordForEmail), undefined, 'No reset email is sent without a valid address');
+  await page.locator('#resetIdentifier').fill('qa-resident@example.test');
+  await page.locator('[data-action="sendReset"]').click();
+  await page.locator('#resetIdentifier').waitFor({state:'detached'});
+  assert.equal(await page.evaluate(() => window.__EW_AUTH_MOCK__.calls.resetPasswordForEmail), 'qa-resident@example.test');
+
+  // 3. Login submits the email/password pair and opens the application.
   await page.evaluate(() => { window.__EW_AUTH_MOCK__.loginError = 'Invalid login credentials'; });
   await page.locator('#authEmail').fill('qa-resident@example.test');
   await page.locator('#authPassword').fill('Wrong-password-2026');
@@ -183,7 +194,7 @@ try {
   assert.equal(desktop.pageErrors.length, 0, 'No uncaught browser errors during login');
   await desktop.context.close();
 
-  // 3. Confirm-email ON must produce a clear actionable state, not a false login.
+  // 4. Confirm-email ON must produce a clear actionable state, not a false login.
   const confirmation = await openApp({confirmEmail:true});
   await chooseCommunity(confirmation.page);
   await confirmation.page.locator('#signupTab').click();
@@ -195,7 +206,7 @@ try {
   assert.equal(confirmation.pageErrors.length, 0, 'No uncaught browser errors in confirmation-required state');
   await confirmation.context.close();
 
-  // 4. Mobile layout: authentication controls must fit without horizontal overflow.
+  // 5. Mobile layout: authentication controls must fit without horizontal overflow.
   const mobile = await openApp({viewport:{width:390,height:844}});
   await chooseCommunity(mobile.page);
   await mobile.page.locator('#signupTab').click();
@@ -209,7 +220,7 @@ try {
   assert.equal(mobile.pageErrors.length, 0, 'No uncaught browser errors on mobile');
   await mobile.context.close();
 
-  // 5. Tablet layout must not create horizontal overflow or hide the primary action.
+  // 6. Tablet layout must not create horizontal overflow or hide the primary action.
   const tablet = await openApp({viewport:{width:820,height:900}});
   await chooseCommunity(tablet.page);
   await tablet.page.locator('#signupTab').click();
