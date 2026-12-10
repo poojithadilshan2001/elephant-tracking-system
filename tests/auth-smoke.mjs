@@ -108,7 +108,6 @@ try {
   async function fillValidSignup(page) {
     await page.locator('#authName').fill('QA Resident');
     await page.locator('#authPhone').fill('771234567');
-    await page.locator('#authNic').fill('');
     await page.locator('#authVillage').fill('QA Test Village');
     await page.locator('#authDistrict').fill('Badulla');
     await page.locator('#authLanguage').selectOption('en');
