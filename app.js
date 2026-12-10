@@ -10,8 +10,6 @@ officer:[['home','▦','Overview'],['map','⌖','Live map'],['elephants','🐘',
 viewer:[['home','▦','Overview'],['map','⌖','Monitoring map'],['elephants','🐘','Elephants'],['tracking','⌁','Tracking history'],['villages','⌂','Villages'],['devices','⌁','GPS devices'],['settings','⚙','Settings']],
 villager:[['home','⌂','Home'],['map','⌖','Community map'],['elephants','🐘','Elephants nearby'],['tracking','⌁','Movement history'],['messages','✉','Safety messages'],['report','＋','Report a sighting'],['myreports','☷','My reports']]
 };
-function authCard
-};
 function authCard(id){['portalPicker','authFormCard'].forEach(k=>$(k).classList.toggle('hidden',k!==id));}
 function pickPortal(v){if(S.authBusy)return;S.portal=v;$('portalLabel').textContent=v==='villager'?'VILLAGE COMMUNITY':'WILDLIFE DEPARTMENT';$('signupTab').classList.remove('hidden');$('authTabs').classList.remove('hidden');authMode('login');authCard('authFormCard');$('authModeHint').textContent=v==='officer'?'Department accounts can use the wildlife monitoring and response workspace.':'Use your registered email address and password.';}
 function showAuthFeedback(message,type='error'){const box=$('authFeedback');box.textContent=message;box.classList.remove('hidden','error','success');if(type==='error')box.classList.add('error');if(type==='success')box.classList.add('success');}
