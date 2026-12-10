@@ -18,21 +18,28 @@ The frontend uses the public publishable key in `app-config.js`. This key is int
 
 ### Temporary prototype authentication
 
-For the current prototype, use Supabase email + password only. In Authentication → Sign In / Providers, keep Email enabled and turn **Confirm email OFF**. Leave Phone provider disabled. The app creates an active, least-privileged villager account immediately after signup; no SMTP, Resend domain, SMS provider, or OTP template is required for this temporary mode.
+Use Supabase Email + Password only:
 
-The registration form still collects a mobile number and optional NIC as contact/profile information. Those details are not verified in this prototype. Sign-in uses email + password only. Password reset email delivery still depends on Supabase's default email service and may be limited to project team addresses.
+- Authentication → Sign In / Providers → Email: **Enabled**
+- **Confirm email: OFF**
+- Phone provider: **Disabled**
+- Allow new users to sign up: **ON**
 
-This no-confirmation configuration is for internal demonstration/testing only. Anyone can register using an email address they do not control, so do not use this setting for a public production launch. Before public launch, re-enable Confirm email and configure custom SMTP, email verification, rate limits/CAPTCHA, and an SMS provider if phone verification is offered.
+With Confirm email OFF, Supabase returns a session immediately after signup. The application then creates an active, least-privileged `villager` profile through the database trigger. If signup returns no session, Confirm email is still enabled; the UI now reports that configuration mismatch rather than pretending the user is signed in.
+
+The signup form collects full name, email, Sri Lankan mobile number, optional NIC, village, district, language, and password. Mobile and NIC are stored in the private `private.profile_contact_data` schema and are not verified in this prototype. Sign-in uses the registered email + password. Password-reset email delivery still uses Supabase's default sender and may be restricted to project team addresses until custom SMTP is configured.
+
+This no-confirmation setting is for internal demonstration/testing only. It allows an unverified email address to be used to create an account and must not be used for a public production launch. Before public launch, re-enable Confirm email, configure a verified SMTP sender and verification template, turn on rate limits/CAPTCHA, and configure an SMS provider only if phone verification is enabled.
 
 ### Public registration and staff access
 
-Public self-registration creates an active `villager` account after the selected email or SMS OTP is verified. No pending-approval screen is used for resident accounts. The database trigger deliberately ignores user-supplied role metadata and always assigns the least-privileged resident role.
+Public self-registration creates an active `villager` account after email/password signup in this temporary prototype. No pending-approval screen is used for resident accounts. The database trigger deliberately ignores user-supplied role metadata and always assigns the least-privileged resident role.
 
 Wildlife Department accounts are not available for public self-registration. An administrator must provision staff accounts and assign the appropriate staff role. This prevents a public user from granting themselves access to precise elephant GPS locations.
 
 ### First administrator bootstrap
 
-Register a resident account through the Village Community portal using Email OTP, verify the email address, and then run this query in Supabase SQL Editor with that exact verified email:
+Register a resident account through the Village Community portal using email and password, then run this query in Supabase SQL Editor with that exact email:
 
 ```sql
 update public.profiles
@@ -43,6 +50,10 @@ where email = 'YOUR_EMAIL_ADDRESS';
 Then sign out and sign back in. Do this only for the trusted system administrator.
 
 
+
+### Authentication QA
+
+The GitHub Actions workflow runs browser-based smoke tests before publishing the site. Tests cover portal selection, sign-in/sign-up mode switching, clearing stale signup values, form validation, mocked signup and login sessions, the Confirm email configuration-mismatch message, mobile horizontal overflow, and uncaught browser errors. These are frontend integration tests with a mocked Supabase Auth client; they do not prove live email delivery or the current Auth dashboard settings.
 
 ## User roles
 
