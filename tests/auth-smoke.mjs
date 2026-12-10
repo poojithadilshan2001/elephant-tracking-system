@@ -113,9 +113,27 @@ try {
   browser = await chromium.launch({ headless:true, args:['--no-sandbox'] });
 
   async function openApp({confirmEmail=false, viewport={width:1280,height:900}}={}) {
-    const context = await browser.newContext({ viewport });
+    const context = await browser.newContext({ viewport, serviceWorkers:'block' });
     await context.addInitScript(({confirmEmail}) => {
       window.__EW_AUTH_MOCK__ = { confirmEmail, signupError:null, loginError:null, profile:null, calls:{} };
+      const makeLayer = () => ({
+        _map:null,
+        addTo(map){this._map=map;map.layers.add(this);return this;},
+        bindPopup(){return this;},
+        remove(){if(this._map)this._map.layers.delete(this);return this;},
+        clearLayers(){return this;},
+        getBounds(){return [[8.0,80.9],[8.2,81.0]];}
+      });
+      window.L = {
+        tileLayer(){return makeLayer();},
+        map(id){return {id,layers:new Set(),remove(){this.removed=true;},hasLayer(layer){return this.layers.has(layer);},removeLayer(layer){this.layers.delete(layer);},fitBounds(){},setView(){},invalidateSize(){}}},
+        control:{scale(){return makeLayer();}},
+        circleMarker(){return makeLayer();},
+        polyline(){return makeLayer();},
+        circle(){return makeLayer();},
+        layerGroup(){return makeLayer();},
+        geoJSON(){return makeLayer();}
+      };
     }, {confirmEmail});
     const page = await context.newPage();
     const pageErrors = [];
