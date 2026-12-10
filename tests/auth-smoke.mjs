@@ -32,7 +32,9 @@ export function createClient() {
   };
   const makeSession = (email, metadata = {}) => {
     const user = { id:'qa-resident-001', email, identities:[{identity_id:'qa-identity-001'}], user_metadata:metadata };
-    state.profile = { id:user.id, email, display_name:metadata.display_name || 'QA Resident', role:'villager', is_active:true, village_id:null, requested_portal:'villager' };
+    const requestedPortal = metadata.requested_portal || 'villager';
+    const role = requestedPortal === 'officer' ? 'viewer' : 'villager';
+    state.profile = { id:user.id, email, display_name:metadata.display_name || 'QA Resident', role, is_active:true, village_id:null, requested_portal:requestedPortal };
     return { user, access_token:'qa-access-token', refresh_token:'qa-refresh-token', token_type:'bearer', expires_in:3600 };
   };
   return {
@@ -47,14 +49,17 @@ export function createClient() {
         if (state.signupError) return { data:{user:null,session:null}, error:{message:state.signupError} };
         const user = { id:'qa-resident-001', email:credentials.email, identities:[{identity_id:'qa-identity-001'}] };
         if (state.confirmEmail) return { data:{user,session:null}, error:null };
-        const session = makeSession(credentials.email, credentials.options?.data || {});
+        const metadata = credentials.options?.data || {};
+        state.accounts = state.accounts || {};
+        state.accounts[credentials.email] = metadata;
+        const session = makeSession(credentials.email, metadata);
         emit('SIGNED_IN', session);
         return { data:{user:session.user,session}, error:null };
       },
       async signInWithPassword(credentials) {
         state.calls.signIn = credentials;
         if (state.loginError) return { data:{user:null,session:null}, error:{message:state.loginError} };
-        const session = makeSession(credentials.email, {});
+        const session = makeSession(credentials.email, state.accounts?.[credentials.email] || {});
         emit('SIGNED_IN', session);
         return { data:{user:session.user,session}, error:null };
       },
@@ -110,23 +115,67 @@ try {
     await page.locator('#authPhone').fill('771234567');
     await page.locator('#authVillage').fill('QA Test Village');
     await page.locator('#authDistrict').fill('Badulla');
-    await page.locator('#authLanguage').selectOption('en');
     await page.locator('#authEmail').fill('qa-resident@example.test');
     await page.locator('#authPassword').fill('QA-Strong-Password-2026');
     await page.locator('#authConfirmPassword').fill('QA-Strong-Password-2026');
   }
 
-  // 0. Staff sign-in must clearly route residents to the separate community signup.
+
+  async function fillValidDepartmentSignup(page, nic='123456789V') {
+    await page.locator('#authName').fill('QA Department User');
+    await page.locator('#authPhone').fill('771234567');
+    await page.locator('#authNic').fill(nic);
+    await page.locator('#authOffice').fill('Jaffna Wildlife Range Office');
+    await page.locator('#authOfficeTown').fill('Jaffna');
+    await page.locator('#authEmail').fill('qa-dept@example.test');
+    await page.locator('#authPassword').fill('QA-Strong-Password-2026');
+    await page.locator('#authConfirmPassword').fill('QA-Strong-Password-2026');
+  }
+
+  // 0. Department signup is available and creates a read-only demo account.
   const routeTest = await openApp();
-  await routeTest.page.locator('[data-portal="officer"]').click();
-  await routeTest.page.locator('#authFormCard').waitFor({state:'visible'});
-  assert.equal(await routeTest.page.locator('#signupTab').isVisible(), false, 'Staff public signup remains disabled');
-  assert.equal(await routeTest.page.locator('#authTabs').isVisible(), false, 'No confusing single-tab strip on staff login');
-  await routeTest.page.locator('#residentSignupPrompt').waitFor({state:'visible'});
-  await routeTest.page.locator('[data-action="residentSignup"]').click();
-  assert.equal(await routeTest.page.locator('#portalLabel').innerText(), 'VILLAGE COMMUNITY');
-  assert.equal(await routeTest.page.locator('#signupFields').isVisible(), true, 'Resident CTA opens signup directly');
-  assert.equal(await routeTest.page.locator('#authSubmit').innerText(), 'Create account');
+  const deptPage = routeTest.page;
+  await deptPage.locator('[data-portal="officer"]').click();
+  await deptPage.locator('#authFormCard').waitFor({state:'visible'});
+  assert.equal(await deptPage.locator('#signupTab').isVisible(), true, 'Department portal offers Create account');
+  assert.equal(await deptPage.locator('#authTabs').isVisible(), true, 'Department portal has the same auth tabs');
+  await deptPage.locator('#signupTab').click();
+  assert.equal(await deptPage.locator('#departmentFields').isVisible(), true, 'Department details appear for Department signup');
+  assert.equal(await deptPage.locator('#villageFields').isVisible(), false, 'Village-specific fields are hidden for Department signup');
+  assert.equal(await deptPage.locator('#authNic').getAttribute('required'), '', 'NIC is required for Department signup');
+  assert.equal(await deptPage.locator('#authConfirmPassword').getAttribute('placeholder'), 'Re-enter your password');
+
+  await deptPage.locator('#authSubmit').click();
+  assert.match(await deptPage.locator('#authFeedback').innerText(), /Enter your full name/i);
+  await fillValidDepartmentSignup(deptPage, '123456789');
+  await deptPage.locator('#authSubmit').click();
+  assert.match(await deptPage.locator('#authFeedback').innerText(), /valid Sri Lankan NIC/i);
+  await fillValidDepartmentSignup(deptPage, '123456789V');
+  await deptPage.locator('#authSubmit').click();
+  await deptPage.locator('#appView').waitFor({state:'visible',timeout:10000});
+  const deptSignup = await deptPage.evaluate(() => window.__EW_AUTH_MOCK__.calls.signUp);
+  assert.equal(deptSignup.email, 'qa-dept@example.test');
+  assert.equal(deptSignup.options.data.requested_portal, 'officer');
+  assert.equal(deptSignup.options.data.contact_phone, '+94771234567');
+  assert.equal(deptSignup.options.data.nic_number, '123456789V');
+  assert.equal(deptSignup.options.data.department_name, 'Department of Wildlife Conservation');
+  assert.equal(deptSignup.options.data.office_name, 'Jaffna Wildlife Range Office');
+  assert.equal(deptSignup.options.data.office_town, 'Jaffna');
+  assert.equal(await deptPage.locator('#topPortalName').innerText(), 'Wildlife department · read-only demo');
+  assert.equal(await deptPage.locator('#userRoleMini').innerText(), 'Department demo · read-only');
+  await deptPage.locator('[data-page="elephants"]').first().click();
+  assert.equal(await deptPage.locator('[data-action="add-elephant"]').count(), 0, 'Department demo is not allowed to add real elephants');
+  assert.equal(routeTest.pageErrors.length, 0, 'No uncaught browser errors during Department signup');
+
+  // Department users can sign out and sign back into the Department portal.
+  await deptPage.locator('#topSignOut').click();
+  await deptPage.locator('#portalPicker').waitFor({state:'visible'});
+  await deptPage.locator('[data-portal="officer"]').click();
+  await deptPage.locator('#authEmail').fill('qa-dept@example.test');
+  await deptPage.locator('#authPassword').fill('QA-Strong-Password-2026');
+  await deptPage.locator('#authSubmit').click();
+  await deptPage.locator('#appView').waitFor({state:'visible',timeout:10000});
+  assert.equal(await deptPage.locator('#topPortalName').innerText(), 'Wildlife department · read-only demo');
   await routeTest.context.close();
 
   // 1. Desktop portal -> signup/login mode changes -> immediate signup -> dashboard.
