@@ -25,17 +25,19 @@ Use Supabase Email + Password only:
 - Phone provider: **Disabled**
 - Allow new users to sign up: **ON**
 
-With Confirm email OFF, Supabase returns a session immediately after signup. The application then creates an active, least-privileged `villager` profile through the database trigger. If signup returns no session, Confirm email is still enabled; the UI now reports that configuration mismatch rather than pretending the user is signed in.
+Both portals now offer the same **Sign in** and **Create account** options. Village Community self-registration creates an active `villager` account. Wildlife Department self-registration creates an active `viewer` account, which is a read-only demo role for testing.
 
+Department demo accounts can view simulated sample records only. They cannot access real elephant telemetry, real location snapshots, geofence boundaries, operational alerts, resident reports, or data-changing controls. They do not receive `officer`, `researcher`, or `admin` privileges. This avoids exposing protected wildlife locations while public Department signup is enabled for testing.
 
+The registration form collects name, email, Sri Lankan mobile number, password and password re-entry. Village Community additionally collects village and district. Wildlife Department additionally collects NIC, department, office/unit name and office town. Language selection is disabled and the prototype defaults to English.
 
-This no-confirmation setting is for internal demonstration/testing only. It allows an unverified email address to be used to create an account and must not be used for a public production launch. Before public launch, re-enable Confirm email, configure a verified SMTP sender and verification template, turn on rate limits/CAPTCHA, and configure an SMS provider only if phone verification is enabled.
+Mobile number, NIC and Department office details are stored in the non-exposed `private.profile_contact_data` schema. The email address is stored in the user's profile. These details are collected as contact information and are not independently verified in this prototype.
+
+This no-confirmation, open self-registration setup is for internal demonstration/testing only. Before a public release, require verified staff onboarding, re-enable email confirmation, configure trusted SMTP, apply rate limits/CAPTCHA, and review role policies.
 
 ### Public registration and staff access
 
-Public self-registration creates an active `villager` account after email/password signup in this temporary prototype. No pending-approval screen is used for resident accounts. The database trigger deliberately ignores user-supplied role metadata and always assigns the least-privileged resident role.
-
-Wildlife Department accounts are not available for public self-registration. An administrator must provision staff accounts and assign the appropriate staff role. This prevents a public user from granting themselves access to precise elephant GPS locations.
+No manual approval is required for the temporary Department demo role. A trusted administrator must provision or promote real staff accounts only after verifying identity and employment. The database trigger assigns only the least-privileged role based on the selected portal; it never assigns an elevated staff role from browser metadata.
 
 ### First administrator bootstrap
 
@@ -58,10 +60,11 @@ The GitHub Actions workflow runs browser-based smoke tests before publishing the
 ## User roles
 
 - Admin: account approvals, role management, village/device management and full staff functions.
-- Officer: elephant registry, staff-only telemetry, tracking history, alerts, reports and safety messages.
+- Officer: verified staff access to operational elephant records, live telemetry, alerts, reports and safety messages.
+- Viewer: read-only Department demo account; sample records only, with no real telemetry, geofence or write access.
 - Villager: safety messages scoped to the resident's registered village, submit sightings/issues and read only their own submitted reports.
 
-Exact elephant GPS coordinates and movement paths are never exposed to villagers. Do not add a public endpoint for raw telemetry.
+Exact elephant GPS coordinates and movement paths remain restricted to verified staff roles. Do not add a public endpoint for raw telemetry.
 
 ## Map configuration
 
@@ -89,9 +92,9 @@ Open http://localhost:8000. Geolocation and service-worker features require HTTP
 
 ## Authentication and contact data (demo configuration)
 
-- Sign-in uses email and password. The Sri Lankan mobile number is collected as private contact information during Village Community registration; it is not currently an SMS login credential.
-- Mobile input is entered as nine digits after the fixed `+94` prefix and is normalized to E.164 before being sent to Supabase.
-- NIC is required for Wildlife Department demo registration. Old NIC: nine digits plus V or X; new NIC: twelve digits.
-- Password reset asks the user to enter the registered email address; a reset request is sent only after basic email validation. Actual delivery depends on the Supabase Auth email/SMTP configuration.
+- Sign-in uses email and password in both portals. Mobile numbers are collected as contact details, not as SMS login credentials.
+- Mobile numbers are entered as nine digits after the fixed `+94` prefix and normalized to E.164.
+- Department registration requires a Sri Lankan NIC, department, office/unit and office town. NIC validation accepts the old 9-digit plus V/X format or the new 12-digit numeric format.
+- Password reset asks users to type the registered email address before requesting a reset email. Actual delivery depends on the Supabase Auth email/SMTP configuration.
 - The app stores the last visited dashboard section per signed-in account and restores it after a page refresh.
-- Do not delete Supabase records, audit history, auth users, database policies or migration history as routine cleanup. They are operational/security data. Remove only verified unused demo rows after an explicit data-retention decision.
+- Do not delete Supabase records, audit history, Auth users, database policies or migration history as routine cleanup. They are operational/security data.
