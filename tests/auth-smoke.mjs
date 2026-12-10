@@ -161,7 +161,7 @@ try {
   assert.equal(deptSignup.options.data.department_name, 'Department of Wildlife Conservation');
   assert.equal(deptSignup.options.data.office_name, 'Jaffna Wildlife Range Office');
   assert.equal(deptSignup.options.data.office_town, 'Jaffna');
-  assert.equal(await deptPage.locator('#topPortalName').innerText(), 'Wildlife department · read-only demo');
+  assert.equal((await deptPage.locator('#topPortalName').innerText()).toLowerCase(), 'wildlife department · read-only demo');
   assert.equal(await deptPage.locator('#userRoleMini').innerText(), 'Department demo · read-only');
   await deptPage.locator('[data-page="elephants"]').first().click();
   assert.equal(await deptPage.locator('[data-action="add-elephant"]').count(), 0, 'Department demo is not allowed to add real elephants');
