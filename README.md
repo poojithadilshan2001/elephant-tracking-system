@@ -85,3 +85,13 @@ python -m http.server 8000
 ```
 
 Open http://localhost:8000. Geolocation and service-worker features require HTTPS in production (localhost is allowed for development).
+
+
+## Authentication and contact data (demo configuration)
+
+- Sign-in uses email and password. The Sri Lankan mobile number is collected as private contact information during Village Community registration; it is not currently an SMS login credential.
+- Mobile input is entered as nine digits after the fixed `+94` prefix and is normalized to E.164 before being sent to Supabase.
+- NIC collection has been removed from the public registration form because it is not required for this demonstration.
+- Password reset asks the user to enter the registered email address; a reset request is sent only after basic email validation. Actual delivery depends on the Supabase Auth email/SMTP configuration.
+- The app stores the last visited dashboard section per signed-in account and restores it after a page refresh.
+- Do not delete Supabase records, audit history, auth users, database policies or migration history as routine cleanup. They are operational/security data. Remove only verified unused demo rows after an explicit data-retention decision.
