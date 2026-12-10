@@ -257,8 +257,9 @@ try {
 
   // 5. Mobile layout: authentication controls must fit without horizontal overflow.
   const mobile = await openApp({viewport:{width:390,height:844}});
-  await chooseCommunity(mobile.page);
+  await mobile.page.locator('[data-portal="officer"]').click();
   await mobile.page.locator('#signupTab').click();
+  assert.equal(await mobile.page.locator('#departmentFields').isVisible(), true, 'Department fields fit on mobile');
   const layout = await mobile.page.evaluate(() => ({
     viewport:window.innerWidth,
     documentWidth:document.documentElement.scrollWidth,
@@ -273,6 +274,7 @@ try {
   const tablet = await openApp({viewport:{width:820,height:900}});
   await chooseCommunity(tablet.page);
   await tablet.page.locator('#signupTab').click();
+  assert.equal(await tablet.page.locator('#villageFields').isVisible(), true, 'Village fields fit on tablet');
   const tabletLayout = await tablet.page.evaluate(() => ({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,button:document.querySelector('#authSubmit').getBoundingClientRect().toJSON()}));
   assert.ok(tabletLayout.documentWidth <= tabletLayout.viewport, `Tablet has no horizontal overflow: ${JSON.stringify(tabletLayout)}`);
   assert.ok(tabletLayout.button.width > 0 && tabletLayout.button.height > 0, 'Tablet primary action is visible');
