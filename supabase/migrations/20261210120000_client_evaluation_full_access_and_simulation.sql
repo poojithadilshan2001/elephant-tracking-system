@@ -293,7 +293,7 @@ insert into public.safety_messages
   (id,target_village_id,title,message,severity,radius_km,is_published,published_at,expires_at,is_simulated)
 values
   ('60000000-0000-4000-8000-000000000001','93370236-b18c-4d1d-8f5b-878e55112d46','[SIMULATION] Minneriya movement update','Simulated community safety notification for testing resident message and acknowledgement screens.','caution',15,true,now(),now()+interval '30 days',true),
-  ('60000000-0000-4000-8000-000000000002','86a2233f-0740-497d-84f3-d17de9ec03d0','[SIMULATION] Giritale safety notice','Simulated community notice; this is not an active wildlife warning.','information',15,true,now(),now()+interval '30 days',true),
+  ('60000000-0000-4000-8000-000000000002','86a2233f-57d1-46af-aab3-fe1d62c6d4f4','[SIMULATION] Giritale safety notice','Simulated community notice; this is not an active wildlife warning.','information',15,true,now(),now()+interval '30 days',true),
   ('60000000-0000-4000-8000-000000000003','4204f70b-0740-497d-84f3-d17de9ec03d0','[SIMULATION] Habarana route awareness','Sample notice for validating village-targeted communication.','information',15,true,now(),now()+interval '30 days',true)
 on conflict (id) do nothing;
 
