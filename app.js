@@ -181,7 +181,23 @@ function actionClick(b){let id=b.dataset.id;switch(b.dataset.action){case 'add-e
 async function setAlert(id){let {error}=await supabase.from('alerts').update({status:'acknowledged',acknowledged_by:S.session.user.id,acknowledged_at:new Date().toISOString()}).eq('id',id);if(error)toast(error.message);else{toast('Alert acknowledged.');loadData();}}
 async function saveRole(id){const roleInput=document.querySelector('[data-role="'+id+'"]');if(!roleInput){toast('Could not find the role selector for this account.');return;}let role=roleInput.value,prof=S.profiles.find(p=>p.id===id);if(role==='villager'&&!prof.village_id){toast('A verified village must be linked before activating a resident.');return;}let {error}=await supabase.from('profiles').update({role,is_active:true}).eq('id',id);if(error)toast(error.message);else{toast('Account updated.');loadData();}}
 async function getPosition(){return new Promise((res,rej)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy}),rej,{enableHighAccuracy:true,timeout:15000}):rej(Error('Location is unavailable')));}
-async function sendReport(e){e.preventDefault();let pos=null;if($('reportLoc').checked)try{pos=await getPosition();}catch(err){toast('Location unavailable: '+err.message);return;}let {error}=await supabase.from('resident_reports').insert({user_id:S.session.user.id,village_id:S.profile.village_id,report_type:$('reportType').value,description:$('reportText').value.trim(),latitude:pos?.lat??null,longitude:pos?.lng??null,accuracy_m:pos?.accuracy??null});if(error)toast(error.message);else{toast('Report sent to wildlife officers.');await loadData();go('myreports');}}
+async function sendReport(e){
+  e.preventDefault();
+  const description=$('reportText').value.trim();
+  if(!description){toast('Describe what happened before sending the report.');$('reportText').focus();return;}
+  let pos=null;
+  if($('reportLoc').checked){
+    try{pos=await getPosition();}
+    catch(err){toast('Location unavailable. Your report will be sent without GPS coordinates.');}
+  }
+  const {error}=await supabase.from('resident_reports').insert({
+    user_id:S.session.user.id,village_id:S.profile.village_id,
+    report_type:$('reportType').value,description,
+    latitude:pos?.lat??null,longitude:pos?.lng??null,accuracy_m:pos?.accuracy??null
+  });
+  if(error)toast(error.message);
+  else{toast('Report sent to wildlife officers.');await loadData();go('myreports');}
+}
 async function saveElephant(){
   const values={local_code:$('eCode').value.trim(),name:$('eName').value.trim(),sex:$('eSex').value};
   const q=S.editId?supabase.from('elephants').update(values).eq('id',S.editId):supabase.from('elephants').insert({...values,is_simulated:false});
